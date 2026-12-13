@@ -4,7 +4,7 @@
 
 ## Архитектура
 
-\`\`\`mermaid
+```mermaid
 flowchart LR
     A["Детерминированный генератор"] --> B["CSV source"]
     B --> C["raw"]
@@ -15,11 +15,11 @@ flowchart LR
     G --> C
     G --> D
     G --> F
-\`\`\`
+```
 
 - **Source:** локальные CSV, генерируемые с фиксированным seed; внешние API и закрытые данные не нужны.
 - **Orchestration:** Apache Airflow DAG запускает генерацию, загрузку, трансформации и проверки.
-- **Storage:** PostgreSQL с отдельными схемами \`raw\`, \`staging\` и \`mart\`.
+- **Storage:** PostgreSQL с отдельными схемами `raw`, `staging` и `mart`.
 - **Run mode:** полный пересчёт на небольшом наборе данных; повторный запуск даёт то же состояние витрин.
 
 ## Что демонстрирует
@@ -40,37 +40,37 @@ Python 3.12 · PostgreSQL 16 · Apache Airflow 3.4.1 · Docker Compose · SQL ·
 
 Нужны Docker Desktop с Compose v2 и примерно 4 ГБ свободной памяти для локального Airflow.
 
-В PowerShell из каталога \`gastrohub-dwh\`:
+В PowerShell из каталога `gastrohub-dwh`:
 
-\`\`\`powershell
+```powershell
 Copy-Item .env.example .env
 docker compose up --build -d
 docker compose logs airflow
-\`\`\`
+```
 
-В логах Airflow найдите сгенерированный пароль пользователя \`admin\`. Откройте [http://localhost:8080](http://localhost:8080), войдите и запустите DAG \`gastrohub_dwh\` вручную. В DAG последовательно выполняются задачи генерации CSV, загрузки raw, трансформации staging/mart и контроля качества.
+В логах Airflow найдите сгенерированный пароль пользователя `admin`. Откройте [http://localhost:8080](http://localhost:8080), войдите и запустите DAG `gastrohub_dwh` вручную. В DAG последовательно выполняются задачи генерации CSV, загрузки raw, трансформации staging/mart и контроля качества.
 
 Проверить витрину можно так:
 
-\`\`\`powershell
+```powershell
 docker compose exec warehouse psql -U gastrohub -d gastrohub -c "SELECT * FROM mart.daily_sales ORDER BY order_date, restaurant_id LIMIT 10;"
-\`\`\`
+```
 
 Остановить сервисы и удалить локальную базу:
 
-\`\`\`powershell
+```powershell
 docker compose down -v
-\`\`\`
+```
 
 ## Проверки и тесты
 
-Airflow task завершится ошибкой, если найдёт дубли в staging, некорректные количества или цены, потерянные строки, «осиротевшие» факты либо расхождение между фактом и дневной витриной. Отклонённые и повторные source-строки сохраняются в \`staging.rejected_order_lines\` с причиной.
+Airflow task завершится ошибкой, если найдёт дубли в staging, некорректные количества или цены, потерянные строки, «осиротевшие» факты либо расхождение между фактом и дневной витриной. Отклонённые и повторные source-строки сохраняются в `staging.rejected_order_lines` с причиной.
 
 Unit-тесты генератора запускаются на компьютере с Python:
 
-\`\`\`powershell
+```powershell
 python -m unittest discover -s tests -v
-\`\`\`
+```
 
 GitHub Actions запускает эти тесты при изменениях проекта.
 
