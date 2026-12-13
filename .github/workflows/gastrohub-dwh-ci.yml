@@ -25,3 +25,5 @@ jobs:
           python-version: "3.12"
       - name: Run deterministic source tests
         run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
