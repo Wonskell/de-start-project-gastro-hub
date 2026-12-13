@@ -1,0 +1,27 @@
+name: Gastro Hub DWH checks
+
+on:
+  pull_request:
+    paths:
+      - "gastrohub-dwh/**"
+      - ".github/workflows/gastrohub-dwh-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "gastrohub-dwh/**"
+      - ".github/workflows/gastrohub-dwh-ci.yml"
+
+jobs:
+  source-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gastrohub-dwh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run deterministic source tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
