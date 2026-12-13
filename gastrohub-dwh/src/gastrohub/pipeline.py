@@ -34,10 +34,13 @@ def load_raw(conn, data_dir: Path) -> dict[str, int]:
             if not file_path.exists():
                 raise FileNotFoundError(f"Source file not found: {file_path}")
             with file_path.open("r", encoding="utf-8", newline="") as source_file:
-                cursor.copy_expert(
-                    f"COPY {table_name} ({columns}) FROM STDIN WITH (FORMAT CSV, HEADER TRUE)",
-                    source_file,
-                )
+                copy_sql = f"COPY {table_name} ({columns}) FROM STDIN WITH (FORMAT CSV, HEADER TRUE)"
+                if hasattr(cursor, "copy_expert"):  # psycopg2 compatibility
+                    cursor.copy_expert(copy_sql, source_file)
+                else:  # psycopg3
+                    with cursor.copy(copy_sql) as copy:
+                        for chunk in iter(lambda: source_file.read(8192), ""):
+                            copy.write(chunk)
             cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
             counts[table_name] = cursor.fetchone()[0]
     conn.commit()
