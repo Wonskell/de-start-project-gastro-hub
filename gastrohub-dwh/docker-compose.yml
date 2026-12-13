@@ -1,0 +1,43 @@
+services:
+  warehouse:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: \${POSTGRES_DB:-gastrohub}
+      POSTGRES_USER: \${POSTGRES_USER:-gastrohub}
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:-gastrohub_local_only}
+    ports:
+      - "5433:5432"
+    volumes:
+      - warehouse_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \${POSTGRES_USER:-gastrohub} -d \${POSTGRES_DB:-gastrohub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  airflow:
+    build: .
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW_CONN_WAREHOUSE: postgresql://\${POSTGRES_USER:-gastrohub}:\${POSTGRES_PASSWORD:-gastrohub_local_only}@warehouse:5432/\${POSTGRES_DB:-gastrohub}
+      PYTHONPATH: /opt/airflow/src
+    user: "\${AIRFLOW_UID:-50000}:0"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./sql:/opt/airflow/sql:ro
+      - ./data:/opt/airflow/data
+      - airflow_home:/opt/airflow
+    depends_on:
+      warehouse:
+        condition: service_healthy
+
+volumes:
+  warehouse_data:
+  airflow_home:
