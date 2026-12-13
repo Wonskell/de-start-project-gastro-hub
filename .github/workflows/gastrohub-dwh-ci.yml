@@ -54,6 +54,7 @@ jobs:
             sleep 5
           done
 
+          docker compose exec -T airflow airflow dags unpause gastrohub_dwh
           run_id="ci-${GITHUB_RUN_ID}"
           docker compose exec -T airflow airflow dags trigger --run-id "$run_id" gastrohub_dwh
 
