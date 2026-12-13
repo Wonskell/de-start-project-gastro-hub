@@ -1,0 +1,1 @@
+"""Gastro Hub local data pipeline."""
