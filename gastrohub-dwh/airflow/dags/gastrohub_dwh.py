@@ -7,7 +7,7 @@ from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 from gastrohub import pipeline, quality, source
 
-DATA_DIR = Path("/opt/airflow/data/source")
+DATA_DIR = Path("/tmp/gastrohub-dwh/source")
 TRANSFORM_SQL = Path("/opt/airflow/sql/transform.sql")
 
 
